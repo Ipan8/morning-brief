@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Morning Brief — Three lines in, your whole workday out</title>
+  <meta name="description" content="Type three lines about your day and AI writes your standup, your plan, and your week in review — ready to paste into Slack. No login. Free." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F766E'/%3E%3Ctext x='16' y='23' font-size='18' font-weight='800' text-anchor='middle' fill='%23FAF7F2' font-family='system-ui'%3EM%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#" id="brand-home"><span class="brand-mark" aria-hidden="true">☀</span> Morning Brief</a>
+      <span class="badge">Netlify Unwrapped · Track 2</span>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab is-active" type="button" role="tab" aria-selected="true" data-tab="today" id="tab-today">Today</button>
+      <button class="tab" type="button" role="tab" aria-selected="false" data-tab="week" id="tab-week">Week <span class="tab-count" id="week-count" hidden>0</span></button>
+    </nav>
+
+    <main>
+      <!-- TODAY -->
+      <section id="view-today" class="view" role="tabpanel" aria-labelledby="tab-today">
+        <p class="eyebrow">WORK TOOL · STANDUP, PLANNED</p>
+        <h1>Three lines in.<br />Your whole <span class="accent">workday out.</span></h1>
+        <p class="lede">Type three short lines about your day. AI writes your standup, your plan, and your risk radar — ready to paste into Slack.</p>
+
+        <form id="form-brief" autocomplete="off">
+          <label class="field-label" for="input-yesterday">Yesterday</label>
+          <textarea id="input-yesterday" rows="2" maxlength="500" placeholder="Shipped the login fix, reviewed Maya's PR, merged the auth refactor."></textarea>
+
+          <label class="field-label" for="input-today">Today</label>
+          <textarea id="input-today" rows="2" maxlength="500" placeholder="Finish the checkout tests, deploy the staging build, write release notes."></textarea>
+
+          <label class="field-label" for="input-blockers">Blockers <span class="optional">(optional)</span></label>
+          <textarea id="input-blockers" rows="2" maxlength="500" placeholder="Waiting on API keys from ops, staging deploy is flaky."></textarea>
+
+          <div class="tone-row" role="group" aria-label="Brief tone">
+            <span class="tone-label">Tone:</span>
+            <button class="tone-btn is-active" type="button" data-tone="crisp">Crisp</button>
+            <button class="tone-btn" type="button" data-tone="warm">Warm</button>
+            <button class="tone-btn" type="button" data-tone="blunt">Blunt</button>
+          </div>
+
+          <p class="error" id="form-error" role="alert" hidden></p>
+
+          <button class="btn-primary" type="submit" id="btn-generate">Write my brief</button>
+        </form>
+
+        <button class="btn-ghost" type="button" id="btn-sample">Try a sample week — no typing needed</button>
+
+        <ul class="assurances">
+          <li>No login, no signup</li>
+          <li>Free — nothing is stored on a server</li>
+          <li>Brief written by Netlify AI Gateway</li>
+          <li>Your week stays in this browser</li>
+        </ul>
+      </section>
+
+      <!-- LOADING -->
+      <section id="view-loading" class="view" hidden>
+        <h2>Writing your brief…</h2>
+        <ol class="steps" id="loading-steps">
+          <li data-step="read">Reading your three lines</li>
+          <li data-step="write">Writing the standup</li>
+          <li data-step="plan">Planning your day</li>
+          <li data-step="risks">Checking the risk radar</li>
+        </ol>
+        <p class="muted">This usually takes about 20 seconds.</p>
+      </section>
+
+      <!-- ERROR -->
+      <section id="view-error" class="view" hidden>
+        <h2>That didn't write.</h2>
+        <p id="error-text">Something went wrong.</p>
+        <div class="row">
+          <button class="btn-primary" type="button" id="btn-retry">Try again</button>
+          <button class="btn-ghost" type="button" id="btn-error-sample">See the sample week instead</button>
+        </div>
+      </section>
+
+      <!-- BRIEF RESULT -->
+      <section id="view-brief" class="view" hidden>
+        <div class="brief-head">
+          <div>
+            <p class="eyebrow" id="brief-date">Today</p>
+            <h2>Your morning brief</h2>
+          </div>
+          <span class="pill" id="brief-ai-badge">AI brief</span>
+        </div>
+        <p class="preview-note" id="brief-preview-note" hidden></p>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Standup — ready to paste</h3>
+            <div class="card-actions">
+              <button class="btn-ghost btn-small" type="button" id="btn-copy">Copy</button>
+              <button class="btn-ghost btn-small" type="button" id="btn-share">Share</button>
+            </div>
+          </div>
+          <p class="standup" id="brief-standup">—</p>
+        </div>
+
+        <div class="card">
+          <h3>Today's plan</h3>
+          <ol class="plan" id="brief-plan"></ol>
+        </div>
+
+        <div class="card">
+          <h3>Risk radar</h3>
+          <ul class="risks" id="brief-risks"></ul>
+        </div>
+
+        <p class="week-hint" id="brief-week-hint"></p>
+        <p class="saved-note" id="brief-saved-note" hidden>Saved to your Week Log.</p>
+
+        <div class="tone-row" role="group" aria-label="Rewrite tone">
+          <span class="tone-label">Rewrite as:</span>
+          <button class="tone-btn" type="button" data-retone="crisp">Crisp</button>
+          <button class="tone-btn" type="button" data-retone="warm">Warm</button>
+          <button class="tone-btn" type="button" data-retone="blunt">Blunt</button>
+        </div>
+
+        <div class="row">
+          <button class="btn-primary" type="button" id="btn-new">Write a new brief</button>
+          <button class="btn-ghost" type="button" id="btn-to-week">See the Week Log</button>
+        </div>
+      </section>
+
+      <!-- WEEK -->
+      <section id="view-week" class="view" role="tabpanel" aria-labelledby="tab-week" hidden>
+        <p class="eyebrow">WEEK LOG · SAVED IN THIS BROWSER</p>
+        <h2>Your week, in briefs.</h2>
+        <p class="lede">Every brief you write lands here. When the week is done, let AI roll it up.</p>
+
+        <div class="week-actions">
+          <button class="btn-primary" type="button" id="btn-rollup">Write week rollup</button>
+          <button class="btn-ghost" type="button" id="btn-week-sample">Try a sample week</button>
+          <button class="btn-ghost" type="button" id="btn-clear-week">Clear week log</button>
+        </div>
+
+        <p class="error" id="rollup-error" role="alert" hidden></p>
+
+        <div id="rollup-card" class="card rollup" hidden>
+          <div class="card-head">
+            <h3 id="rollup-headline">—</h3>
+            <span class="pill" id="rollup-ai-badge">AI rollup</span>
+          </div>
+          <p class="preview-note" id="rollup-preview-note" hidden></p>
+          <h4>What shipped</h4>
+          <ul class="rollup-list" id="rollup-shipped"></ul>
+          <h4>What stalled</h4>
+          <ul class="rollup-list" id="rollup-stalled"></ul>
+          <h4>One lesson</h4>
+          <p id="rollup-lesson">—</p>
+          <h4>Next week's focus</h4>
+          <p id="rollup-next">—</p>
+          <div class="card-actions">
+            <button class="btn-ghost btn-small" type="button" id="btn-copy-rollup">Copy rollup</button>
+            <button class="btn-ghost btn-small" type="button" id="btn-share-rollup">Share</button>
+          </div>
+        </div>
+
+        <div id="week-empty" class="empty">
+          <p><strong>No briefs yet this week.</strong></p>
+          <p>Write today's brief, or try a sample week to see the full picture in one click.</p>
+        </div>
+
+        <ul class="week-list" id="week-list"></ul>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Built for <strong>Netlify Unwrapped</strong> · Work tools · Powered by <strong>Netlify AI Gateway</strong> — the brief is written by an LLM through a Netlify Function; no provider keys are stored in the app.</p>
+      <p class="muted">Morning Brief is an original hackathon entry. Not affiliated with Slack or any employer.</p>
+    </footer>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

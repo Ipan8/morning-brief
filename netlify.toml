@@ -1,0 +1,7 @@
+# Netlify config — Morning Brief (Netlify Unwrapped, Track 2: Work tools)
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
